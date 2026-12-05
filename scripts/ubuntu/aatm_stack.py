@@ -292,7 +292,11 @@ def record_ready(title: str, problems: list[str]) -> None:
 def notify(title: str, body: str = "") -> None:
     sender = shutil.which("notify-send")
     if sender:
-        subprocess.run([sender, "--app-name=AATM", title, body], check=False, capture_output=True, timeout=10)
+        try:
+            subprocess.run([sender, "--app-name=AATM", title, body], check=False, capture_output=True, timeout=10)
+        except (OSError, subprocess.TimeoutExpired):
+            # Best effort: a hung or broken notifier must never stop the start or the status report.
+            print("[AATM] تحذير: تعذّر إرسال الإشعار على سطح المكتب.", file=sys.stderr)
 
 
 def dashboard_url() -> str:

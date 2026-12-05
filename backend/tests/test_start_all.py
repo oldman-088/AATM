@@ -186,6 +186,19 @@ def _stack_module():
     return module
 
 
+@pytest.mark.parametrize("failure", [subprocess.TimeoutExpired("notify-send", 10), OSError("cannot execute")])
+def test_a_hung_or_broken_notifier_never_stops_the_caller(monkeypatch, capsys, failure):
+    module = _stack_module()
+
+    def broken(*_args, **_kwargs):
+        raise failure
+
+    monkeypatch.setattr(module.shutil, "which", lambda _name: "/usr/bin/notify-send")
+    monkeypatch.setattr(module.subprocess, "run", broken)
+    module.notify("AATM", "body")
+    assert capsys.readouterr().err.strip()
+
+
 def test_chrome_rewritten_command_line_is_recognized_but_shell_text_is_not():
     stack_module = _stack_module()
     rewritten = b"/opt/google/chrome/chrome --user-data-dir=/h/.aatm-profiles/worker-1 --window-name=Worker 1 https://arena.ai/agent\0"
