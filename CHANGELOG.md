@@ -2,6 +2,13 @@
 
 All notable changes to AATM are documented in this file.
 
+## [3.7.1] — 2026-12-05 — small fixes
+
+### Fixed
+- A review job left at "needs_human" is closed once a newer job for the same review is done, so the owner is no
+  longer asked about a finished review (PR #112).
+- A hung or broken desktop notifier (`notify-send`) never stops the start or the status report (PR #113).
+
 ## [3.7.0] — 2026-11-26 — self-healing team
 
 AATM runs a manager and eight Arena workers in parallel and repairs most interruptions by itself. Every manual
